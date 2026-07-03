@@ -1,0 +1,16 @@
+{
+  "history": [
+    {
+      "date": "28/6/2026, 17.47.52",
+      "status": "Failed",
+      "total": 0,
+      "message": "Gagal: Endpoint tidak ditemukan (HTTP 404). Periksa dokumentasi URL API. (179ms)"
+    },
+    {
+      "date": "28/6/2026, 03.35.41",
+      "status": "Failed",
+      "total": 0,
+      "message": "Gagal: Page Not Found! (418ms)"
+    }
+  ]
+}

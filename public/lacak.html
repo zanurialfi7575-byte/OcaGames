@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lacak Pesanan - OcaGames</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #0f1115; color: white; padding: 20px; }
+header { margin-bottom: 30px; text-align: center; }
+.title { color: #ffb300; font-weight: 900; font-size: 24px; }
+.search-box { display: flex; gap: 10px; max-width: 400px; margin: 0 auto; }
+input { flex: 1; background: #1a1d24; border: 1px solid #2b313d; height: 50px; border-radius: 12px; padding: 0 15px; color: white; outline: none; }
+button { background: #ffb300; border: none; border-radius: 12px; padding: 0 20px; font-weight: bold; cursor: pointer; color: #0f1115; }
+.result { display: none; background: #1a1d24; border-radius: 16px; max-width: 400px; margin: 20px auto; padding: 20px; border: 1px solid #2b313d;}
+.r-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; border-bottom: 1px dashed #2b313d; padding-bottom: 5px;}
+.badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<header>
+    <a href="/" style="color:white; text-decoration:none; position:absolute; left:20px; font-size:24px;">‹</a>
+    <div class="title">Lacak Transaksi</div>
+    <p style="color:#9ca3af; font-size:13px; margin-top:5px;">Masukkan Order ID Anda (Cth: OCA-2026...)</p>
+</header>
+
+<div class="search-box">
+    <input type="text" id="orderId" placeholder="OCA-XXXXXXX">
+    <button onclick="lacak()">Lacak</button>
+</div>
+
+<div class="result" id="resBox">
+    <div class="r-row"><span style="color:#9ca3af">Status</span><span id="rStatus" class="badge"></span></div>
+    <div class="r-row"><span style="color:#9ca3af">Produk</span><span id="rProduct">-</span></div>
+    <div class="r-row"><span style="color:#9ca3af">Nickname</span><span id="rNick" style="color:#22c55e">-</span></div>
+    <div class="r-row"><span style="color:#9ca3af">Metode</span><span id="rPay">-</span></div>
+    <div class="r-row"><span style="color:#9ca3af">Waktu</span><span id="rTime">-</span></div>
+    <a id="btnInv" href="#" style="display:block; text-align:center; color:#ffb300; margin-top:15px; font-weight:bold; text-decoration:none;">Buka Halaman Invoice</a>
+</div>
+
+<script>
+    async function lacak() {
+        const id = document.getElementById('orderId').value;
+        if(!id) return alert('Masukkan ID');
+        const res = await fetch(`/api/order/${id}`);
+        if(!res.ok) return alert('Pesanan tidak ditemukan');
+        const data = await res.json();
+        
+        document.getElementById('rProduct').innerText = data.product + " (" + data.nominal + ")";
+        document.getElementById('rNick').innerText = data.nickname;
+        document.getElementById('rPay').innerText = data.payment_method;
+        document.getElementById('rTime').innerText = new Date(data.created_at).toLocaleString('id-ID');
+        document.getElementById('btnInv').href = `/invoice.html?id=${data.order_id}`;
+        
+        const badge = document.getElementById('rStatus');
+        badge.innerText = data.order_status;
+        badge.style.background = data.order_status === "Berhasil" ? "#22c55e" : "#f59e0b";
+        badge.style.color = "#0f1115";
+        
+        document.getElementById('resBox').style.display = 'block';
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Admin - OcaGames</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #111827; display: flex; justify-content: center; align-items: center; height: 100vh; color: white; }
+        .login-box { background: #1f2937; padding: 40px; border-radius: 12px; width: 100%; max-width: 400px; border: 1px solid #374151; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        h2 { text-align: center; color: #eab308; margin-bottom: 20px; font-weight: 900; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; color: #9ca3af; margin-bottom: 5px; }
+        input { width: 100%; background: #111827; border: 1px solid #374151; padding: 12px; border-radius: 8px; color: white; outline: none; }
+        input:focus { border-color: #eab308; }
+        button { width: 100%; background: #eab308; color: #111827; font-weight: bold; border: none; padding: 12px; border-radius: 8px; cursor: pointer; margin-top: 10px; transition: 0.2s; }
+        button:hover { background: #ca8a04; }
+    </style>
+</head>
+<body>
+    <div class="login-box">
+        <h2>ADMIN PANEL</h2>
+        <div class="input-group">
+            <label>Email Admin</label>
+            <input type="email" id="email" value="admin@ocagames.com">
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="password" value="admin">
+        </div>
+        <button onclick="login()">Masuk ke Dashboard</button>
+    </div>
+
+    <script>
+        async function login() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            
+            const res = await fetch('/admin-api/login', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({email, password})
+            });
+            const data = await res.json();
+            
+            if(data.success) {
+                localStorage.setItem('adminToken', data.token);
+                window.location.href = '/admin/index.html';
+            } else {
+                alert(data.error);
+            }
+        }
+    </script>
+</body>
+</html>

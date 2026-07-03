@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OcaGames</title>
+<style>
+/* --- KODE CSS ASLI (HANYA DIUBAH BAGIAN GRID GAME UNTUK ANDROID) --- */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #0f1115; color: white; padding-bottom: 70px; overflow-x: hidden; }
+header { height: 80px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; background: #121418; }
+.logo img { height: 110px; width: auto; display: block; }
+.login-btn { height: 45px; padding: 0 20px; border: none; border-radius: 14px; background: #ffb300; font-weight: bold; cursor: pointer; }
+.search-container { padding: 15px; }
+.search-container input { width: 100%; height: 55px; border: none; outline: none; border-radius: 16px; padding: 0 18px; font-size: 15px; background: #1a1d24; color: white; }
+.search-container input::placeholder { color: #9ca3af; }
+.categories { display: flex; gap: 10px; overflow-x: auto; padding: 0 15px 15px; }
+.categories::-webkit-scrollbar { display: none; }
+.categories div { background: #1a1d24; padding: 10px 15px; border-radius: 999px; white-space: nowrap; font-size: 14px; cursor: pointer; }
+
+/* PERBAIKAN GRID GAME: 3 KOLOM DI ANDROID */
+.games { padding: 0 15px 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.card { background: #1a1d24; border-radius: 16px; overflow: hidden; cursor: pointer; transition: transform 0.2s, border 0.2s; border: 1px solid transparent; }
+.card:hover { transform: translateY(-3px); border: 1px solid #ffb300; }
+.thumb { height: 85px; background: #2b313d; background-size: cover; background-position: center; } 
+.info { padding: 8px; text-align: center; }
+.title { font-weight: bold; margin-bottom: 0px; font-size: 11px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.status { font-size: 10px; margin-top: 5px; font-weight: bold; }
+.available { color: #22c55e; }
+.out { color: #f59e0b; }
+.no-results { grid-column: span 3; text-align: center; color: #9ca3af; padding: 20px; }
+
+@media (min-width: 600px) {
+    .games { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .thumb { height: 120px; }
+    .title { font-size: 13px; }
+}
+@media (min-width: 1024px) {
+    .games { grid-template-columns: repeat(6, 1fr); }
+    .thumb { height: 150px; }
+}
+
+/* Slider Promo (Desain Asli) */
+.slider-container { margin: 0 15px 15px; border-radius: 24px; overflow: hidden; position: relative; height: 180px; touch-action: pan-y; background: #1a1d24; }
+.slider-track { display: flex; height: 100%; width: 100%; transition: transform 0.3s ease-in-out; }
+.slide { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; background-size: cover; background-position: center; position: relative; }
+.slide.has-bg::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); }
+.slide-content { position: relative; z-index: 2; }
+.banner-title { font-size: 30px; font-weight: bold; color: white; }
+.banner-sub { margin-top: 8px; font-size: 15px; color: #ffb300; }
+.slider-dots { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; z-index: 10; }
+.dot { width: 8px; height: 8px; background: rgba(255,255,255,0.5); border-radius: 50%; transition: 0.3s; }
+.dot.active { background: #ffb300; width: 20px; border-radius: 10px; }
+
+/* Bottom Navigation */
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; height: 65px; background: #121418; border-top: 1px solid #1a1d24; display: flex; justify-content: space-around; align-items: center; z-index: 100; }
+.nav-item { display: flex; flex-direction: column; align-items: center; color: #9ca3af; font-size: 11px; font-weight: bold; text-decoration: none; cursor: pointer; }
+.nav-item svg { width: 22px; height: 22px; fill: currentColor; margin-bottom: 4px; }
+.nav-item.active { color: #ffb300; }
+
+/* Toast Notification */
+#toast { visibility: hidden; min-width: 250px; background: #22c55e; color: white; text-align: center; border-radius: 12px; padding: 15px; position: fixed; z-index: 1000; left: 50%; bottom: 90px; transform: translateX(-50%); font-size: 14px; font-weight: bold; opacity: 0; transition: opacity 0.3s, bottom 0.3s; }
+#toast.show { visibility: visible; opacity: 1; bottom: 100px; }
+
+/* Skeleton Loading */
+.skeleton { position: relative; overflow: hidden; background: #1a1d24; }
+.skeleton::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; transform: translateX(-100%); background-image: linear-gradient(90deg, rgba(255, 255, 255, 0) 0, rgba(255, 255, 255, 0.05) 20%, rgba(255, 255, 255, 0.1) 60%, rgba(255, 255, 255, 0)); animation: shimmer 1.5s infinite; }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+.skel-thumb { height: 100px; width: 100%; border-radius: 16px 16px 0 0; }
+.skel-text { height: 12px; border-radius: 4px; margin-top: 8px; background: #2b313d; width: 80%; margin-left:10%; }
+.skel-text.short { width: 50%; margin-left: 25%; }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <img src="https://www.image2url.com/r2/default/images/1782224443180-81f13f35-f65f-4f6c-94cf-6baa564a5fe4.png" alt="OcaGames">
+    </div>
+    <button class="login-btn" onclick="showToast('✓ Halaman Login dibuka')">Login</button>
+</header>
+
+<div class="search-container">
+    <input type="text" id="searchInput" placeholder="Cari game, voucher, atau produk...">
+</div>
+
+<!-- CONTAINER SLIDER PROMO (Akan dinyalakan otomatis via JS jika banner ada) -->
+<div class="slider-container" id="promoSlider" style="display: none;">
+    <div class="slider-track" id="sliderTrack">
+        <!-- Akan diisi Javascript -->
+    </div>
+    <div class="slider-dots" id="sliderDots">
+        <!-- Akan diisi Javascript -->
+    </div>
+</div>
+
+<!-- CONTAINER KATEGORI -->
+<div class="categories" id="categoriesContainer"></div>
+
+<!-- CONTAINER GAMES -->
+<div class="games" id="gamesContainer"></div>
+
+<div id="toast">Notifikasi</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active">
+        <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        Home
+    </div>
+    <div class="nav-item" onclick="window.location.href='/lacak.html'">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        Transaksi
+    </div>
+    <div class="nav-item" onclick="showToast('✓ Sedang memuat Promo')">
+        <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
+        Promo
+    </div>
+    <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 00-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 00-9-9z"/></svg>
+        Bantuan
+    </div>
+    <div class="nav-item">
+        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        Akun
+    </div>
+</nav>
+
+<script>
+    function showToast(message) {
+        const toast = document.getElementById('toast');
+        toast.innerText = message;
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3000);
+    }
+
+    let globalGames = [];
+    let activeCategory = 'Semua';
+    const gamesContainer = document.getElementById('gamesContainer');
+    const searchInput = document.getElementById('searchInput');
+
+    window.addEventListener('DOMContentLoaded', async () => {
+        await fetchBanners();
+        await fetchGamesData();
+    });
+
+    // ===========================================================================
+    // PERBAIKAN FINAL BANNER OcaGames (Multi-field support & Fallback single banner)
+    // ===========================================================================
+    async function fetchBanners() {
+        const sliderWrap = document.getElementById('promoSlider');
+        const track = document.getElementById('sliderTrack');
+        const dotsContainer = document.getElementById('sliderDots');
+
+        try {
+            console.log("[BANNER] Memulai request ke /api/banners...");
+            const res = await fetch('/api/banners');
+            
+            if (!res.ok) {
+                console.error("[BANNER] HTTP Error:", res.status);
+                sliderWrap.style.display = 'none';
+                return;
+            }
+
+            const rawBanners = await res.json();
+            console.log("[BANNER] Data mentah dari API:", rawBanners);
+            
+            if (!Array.isArray(rawBanners) || rawBanners.length === 0) {
+                 console.warn("[BANNER] Tidak ada data banner dari server.");
+                 sliderWrap.style.display = 'none';
+                 return;
+            }
+
+            // FILTER SUPER LONGGAR: Cukup pastikan ada image url (img/image/imageUrl/bannerImage)
+            const activeBanners = rawBanners.filter(b => {
+                // Ambil gambar dari berbagai kemungkinan nama field
+                const imageStr = b.img || b.image || b.imageUrl || b.bannerImage || "";
+                
+                if (imageStr.trim() === '') {
+                    console.log(`[BANNER] Dilewati (Tidak ada gambar):`, b);
+                    return false;
+                }
+                
+                // Ambil status dari berbagai kemungkinan nama field
+                const statusStr = String(b.status || b.isActive || "aktif").toLowerCase();
+                if (statusStr !== 'aktif' && statusStr !== 'active' && statusStr !== 'true' && statusStr !== '1' && statusStr !== 'on') {
+                    console.log(`[BANNER] Dilewati (Status ${statusStr}):`, b);
+                    return false;
+                }
+                
+                return true;
+            });
+            
+            console.log(`[BANNER] Siap dirender: ${activeBanners.length}`, activeBanners);
+
+            if (activeBanners.length > 0) {
+                track.innerHTML = '';
+                dotsContainer.innerHTML = '';
+                
+                // Jika hanya 1 banner, track width tetap 100%
+                track.style.width = `${activeBanners.length * 100}%`;
+                
+                activeBanners.forEach((b, i) => {
+                    // Ekstrak data yang mungkin memiliki nama field berbeda
+                    const imgUrl = b.img || b.image || b.imageUrl || b.bannerImage;
+                    const linkUrl = b.link || b.url || b.actionUrl || '#';
+                    const titleText = b.title || b.judul || '';
+                    const subText = b.sub || b.subtitle || b.desc || '';
+                    
+                    let cursorStyle = linkUrl !== '#' ? 'cursor:pointer;' : '';
+                    let onClickEvent = linkUrl !== '#' ? `onclick="window.location.href='${linkUrl}'"` : '';
+                    let bgClass = (titleText || subText) ? 'has-bg' : '';
+                    
+                    // Width harus dibagi merata sesuai jumlah slide agar tidak numpuk
+                    const slideWidth = 100 / activeBanners.length;
+                    
+                    track.innerHTML += `
+                        <div class="slide ${bgClass}" style="background-image: url('${imgUrl}'); width: ${slideWidth}%; ${cursorStyle}" ${onClickEvent}>
+                            <div class="slide-content">
+                                <div class="banner-title">${titleText}</div>
+                                <div class="banner-sub">${subText}</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // Jangan tampilkan dots jika hanya 1 banner
+                    if (activeBanners.length > 1) {
+                        dotsContainer.innerHTML += `<div class="dot ${i === 0 ? 'active' : ''}"></div>`;
+                    }
+                });
+                
+                sliderWrap.style.display = 'block'; // Tampilkan container
+                
+                if (activeBanners.length > 1) {
+                    initSlider(activeBanners.length);
+                }
+            } else {
+                console.warn("[BANNER] Data ada, tapi gagal filter gambar/status.");
+                sliderWrap.style.display = 'none';
+            }
+        } catch (e) {
+            console.error("[BANNER] Error saat merender banner:", e);
+            sliderWrap.style.display = 'none';
+        }
+    }
+
+    function initSlider(totalSlides) {
+        const track = document.getElementById('sliderTrack');
+        const dots = document.querySelectorAll('.dot');
+        const sliderWrap = document.getElementById('promoSlider');
+        let currentSlide = 0; 
+        let slideInterval;
+
+        function moveSlide(index) {
+            if(index < 0) index = totalSlides - 1;
+            if(index >= totalSlides) index = 0;
+            currentSlide = index;
+            track.style.transform = `translateX(-${(currentSlide * 100) / totalSlides}%)`;
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === currentSlide));
+        }
+
+        function startAutoSlide() { 
+            clearInterval(slideInterval);
+            slideInterval = setInterval(() => moveSlide(currentSlide + 1), 3000); 
+        }
+        
+        let startX = 0;
+        sliderWrap.addEventListener('touchstart', e => { startX = e.touches[0].clientX; clearInterval(slideInterval); }, {passive: true});
+        sliderWrap.addEventListener('touchend', e => {
+            let endX = e.changedTouches[0].clientX;
+            if (startX - endX > 40) moveSlide(currentSlide + 1);
+            else if (endX - startX > 40) moveSlide(currentSlide - 1);
+            startAutoSlide();
+        });
+        startAutoSlide();
+    }
+
+    // --- SKELETON & GAME DATA ---
+    function renderSkeleton() {
+        gamesContainer.innerHTML = '';
+        for(let i=0; i<6; i++) {
+            gamesContainer.innerHTML += `
+                <div class="card skeleton">
+                    <div class="skel-thumb"></div>
+                    <div class="info">
+                        <div class="skel-text"></div>
+                        <div class="skel-text short"></div>
+                    </div>
+                </div>`;
+        }
+    }
+
+    async function fetchGamesData() {
+        renderSkeleton();
+        try {
+            const res = await fetch('/api/games');
+            const data = await res.json();
+            
+            globalGames = data.filter(g => g.status !== '⚫ Ditutup').sort((a, b) => a.sort - b.sort);
+            renderCategories();
+            renderProducts(globalGames);
+        } catch (error) {
+            console.error("Gagal load data games:", error);
+            gamesContainer.innerHTML = '<div class="no-results">Gagal terhubung ke database.</div>';
+        }
+    }
+
+    function renderCategories() {
+        const catContainer = document.getElementById('categoriesContainer');
+        let categories = ['Semua'];
+        
+        globalGames.forEach(g => {
+            if (g.category && !categories.includes(g.category)) {
+                categories.push(g.category);
+            }
+        });
+        
+        catContainer.innerHTML = categories.map(cat => {
+            let activeStyle = cat === activeCategory ? 'background: #ffb300; color: #000;' : '';
+            return `<div style="${activeStyle}" onclick="filterCategory('${cat}')">${cat}</div>`;
+        }).join('');
+    }
+
+    function filterCategory(cat) {
+        activeCategory = cat;
+        renderCategories();
+        
+        if (cat === 'Semua') {
+            renderProducts(globalGames);
+        } else {
+            const filtered = globalGames.filter(g => g.category === cat);
+            renderProducts(filtered);
+        }
+        searchInput.value = '';
+    }
+
+    function renderProducts(itemsToRender) {
+        gamesContainer.innerHTML = '';
+        if (itemsToRender.length === 0) {
+            gamesContainer.innerHTML = `
+                <div class="no-results">
+                    <div style="font-size:32px; margin-bottom:8px;">🎮</div>
+                    <div>Belum ada game tersedia.</div>
+                </div>`;
+            return;
+        }
+
+        itemsToRender.forEach(product => {
+            let statusTextHTML = "";
+            let cardAction = `window.location.href='detail.html?id=${product.id}'`;
+            let opacityStyle = "";
+
+            if (product.status && product.status.includes('Maintenance')) {
+                statusTextHTML = `<div class="status out">Maintenance</div>`;
+                cardAction = `showToast('Mohon maaf, game ini sedang maintenance.')`;
+                opacityStyle = `opacity: 0.65;`;
+            } else if (product.status && product.status.includes('Gangguan')) {
+                statusTextHTML = `<div class="status out" style="color: #ef4444;">Gangguan <div style="font-size:9px; font-weight:normal; margin-top:2px; opacity:0.8;">Transaksi tertunda.</div></div>`;
+            }
+
+            let badgeHTML = "";
+            if (product.has_promo) {
+                badgeHTML = `<div style="position: absolute; top: 6px; left: 6px; background: #3b82f6; color: white; font-size: 9px; font-weight: bold; padding: 2px 4px; border-radius: 4px; z-index: 2;">PROMO</div>`;
+            } else if (product.badge) {
+                badgeHTML = `<div style="position: absolute; top: 6px; left: 6px; background: #ef4444; color: white; font-size: 9px; font-weight: bold; padding: 2px 4px; border-radius: 4px; z-index: 2;">${product.badge}</div>`;
+            }
+
+            const cardHTML = `
+                <div class="card" onclick="${cardAction}" style="${opacityStyle} position: relative;">
+                    ${badgeHTML}
+                    <div class="thumb" style="background-image: url('${product.icon || '/uploads/default-game.png'}')"></div>
+                    <div class="info">
+                        <div class="title">${product.name}</div>
+                        ${statusTextHTML}
+                    </div>
+                </div>
+            `;
+            gamesContainer.innerHTML += cardHTML;
+        });
+    }
+
+    let searchTimeout;
+    searchInput.addEventListener('input', function(event) {
+        clearTimeout(searchTimeout);
+        renderSkeleton(); 
+        
+        searchTimeout = setTimeout(() => {
+            const keyword = event.target.value.toLowerCase().trim();
+            let baseData = activeCategory === 'Semua' ? globalGames : globalGames.filter(g => g.category === activeCategory);
+            const filteredProducts = baseData.filter(product => {
+                return product.name.toLowerCase().includes(keyword);
+            });
+            renderProducts(filteredProducts);
+        }, 300); 
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice - OcaGames</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { background: #0f1115; color: white; display: flex; justify-content: center; padding: 20px; }
+.card { background: #1a1d24; border: 1px solid #2b313d; border-radius: 16px; width: 100%; max-width: 450px; padding: 25px; }
+.text-center { text-align: center; }
+.title { color: #ffb300; margin-bottom: 5px; font-weight: 900;}
+.countdown { font-size: 28px; font-weight: bold; color: #ef4444; margin: 15px 0; font-family: monospace;}
+
+.status-badge { display: inline-block; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: bold; }
+.status-pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+.status-processing { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+.status-success { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+.status-failed { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+.row { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14px; border-bottom: 1px dashed #2b313d; padding-bottom: 8px;}
+.text-muted { color: #9ca3af; }
+.val { font-weight: bold; display: flex; align-items: center; gap: 8px;}
+.btn-copy { background: #2b313d; border: none; color: #ffb300; padding: 4px 8px; border-radius: 6px; cursor: pointer; font-size: 11px; font-weight:bold;}
+.btn-home { display: block; width: 100%; text-align: center; background: #ffb300; color: #0f1115; padding: 14px; border-radius: 12px; text-decoration: none; font-weight: 900; margin-top: 20px; }
+</style>
+</head>
+<body>
+
+<div class="card" id="app">
+    <div class="text-center">
+        <h2 class="title">INVOICE PESANAN</h2>
+        <div id="statusBadge" class="status-badge status-pending">Memuat...</div>
+        <div id="countdownBox">
+            <p class="text-muted" style="margin-top:15px; font-size:13px;">Selesaikan pembayaran dalam</p>
+            <div class="countdown" id="timer">--:--</div>
+        </div>
+    </div>
+
+    <div style="margin-top:20px;">
+        <div class="row"><span class="text-muted">ID Transaksi</span><span class="val"><span id="invId">-</span> <button class="btn-copy" onclick="copy('invId')">Salin</button></span></div>
+        <div class="row"><span class="text-muted">Game</span><span class="val" id="invProduct">-</span></div>
+        <div class="row"><span class="text-muted">Nominal</span><span class="val" id="invNominal">-</span></div>
+        <div class="row"><span class="text-muted">Nickname</span><span class="val" id="invNick" style="color:#22c55e">-</span></div>
+        <div class="row"><span class="text-muted">Pembayaran</span><span class="val" id="invPayMethod">-</span></div>
+        <div class="row" style="border:none; margin-top:15px;">
+            <span class="text-muted" style="font-size:16px;">Total Bayar</span>
+            <span class="val" style="color:#ffb300; font-size:18px;"><span id="invTotal">-</span> <button class="btn-copy" onclick="copy('invTotal')">Salin</button></span>
+        </div>
+    </div>
+
+    <a href="/" class="btn-home">Kembali ke Beranda</a>
+</div>
+
+<script>
+    function copy(id) {
+        navigator.clipboard.writeText(document.getElementById(id).innerText).then(() => alert("Berhasil disalin!"));
+    }
+    function formatRupiah(angka) { return "Rp" + angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+
+    async function load() {
+        const orderId = new URLSearchParams(window.location.search).get('id');
+        const res = await fetch(`/api/order/${orderId}`);
+        const order = await res.json();
+
+        document.getElementById('invId').innerText = order.order_id;
+        document.getElementById('invProduct').innerText = order.product;
+        document.getElementById('invNominal').innerText = order.nominal;
+        document.getElementById('invNick').innerText = order.nickname;
+        document.getElementById('invPayMethod').innerText = order.payment_method;
+        document.getElementById('invTotal').innerText = formatRupiah(order.total_pay);
+
+        const badge = document.getElementById('statusBadge');
+        badge.innerText = order.order_status;
+        
+        if(order.order_status === "Menunggu Pembayaran") badge.className = "status-badge status-pending";
+        else if(order.order_status === "Diproses") badge.className = "status-badge status-processing";
+        else if(order.order_status === "Berhasil") badge.className = "status-badge status-success";
+        else badge.className = "status-badge status-failed";
+
+        // COUNTDOWN LOGIC (15 Menit dari created_at)
+        if(order.payment_status === "pending") {
+            const expiry = new Date(order.created_at).getTime() + (15 * 60000);
+            setInterval(() => {
+                const now = new Date().getTime();
+                const dist = expiry - now;
+                if(dist < 0) { document.getElementById('timer').innerText = "KADALUARSA"; return; }
+                const m = Math.floor((dist % (1000 * 60 * 60)) / (1000 * 60));
+                const s = Math.floor((dist % (1000 * 60)) / 1000);
+                document.getElementById('timer').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            }, 1000);
+        } else {
+            document.getElementById('countdownBox').style.display = 'none';
+        }
+    }
+    load();
+</script>
+</body>
+</html>

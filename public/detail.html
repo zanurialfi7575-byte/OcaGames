@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Detail Game - OcaGames</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+html, body { background: #0f1115; color: white; overflow-x: hidden; width: 100%; padding-bottom: 90px; }
+header { height: 60px; padding: 0 16px; display: flex; align-items: center; background: #121418; position: sticky; top: 0; z-index: 10; border-bottom: 1px solid #1a1d24; justify-content: space-between;}
+.back-btn { color: white; text-decoration: none; font-size: 24px; font-weight: bold; }
+.header-title { font-size: 16px; font-weight: bold; }
+
+.banner { position: relative; height: 220px; overflow: hidden; display: flex; align-items: flex-end; padding: 18px; }
+.banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.banner::after { content: ""; position: absolute; inset: 0; background: linear-gradient( to top, rgba(15,17,21,1) 5%, rgba(15,17,21,.45) 45%, rgba(15,17,21,.1) 100% ); z-index: 1; }
+.game-info { position: relative; z-index: 2; }
+.game-info { position: relative; z-index: 2; }
+.game-info { display: flex; align-items: flex-end; gap: 12px; }
+.game-icon { width: 60px; height: 60px; border-radius: 12px; border: 2px solid #ffb300; background-color: #2b313d; object-fit: cover; }
+.game-info .title { font-size: 20px; font-weight: 900; color: #ffb300; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); margin-bottom: 4px;}
+.game-info .desc { font-size: 12px; color: #e6edf3; text-shadow: 1px 1px 4px rgba(0,0,0,0.8); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.section { padding: 20px 15px; border-bottom: 1px solid #1a1d24; }
+.section-title { font-size: 15px; font-weight: bold; margin-bottom: 15px; display: flex; align-items: center; }
+.section-title span { background: #ffb300; color: #0f1115; width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; margin-right: 10px; font-size: 13px; font-weight: 900;}
+
+/* Form & Cek ID */
+.input-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.input-field { flex: 1; background: #1a1d24; border: 1px solid #2b313d; height: 45px; border-radius: 12px; padding: 0 15px; color: white; font-size: 14px; outline: none; transition: 0.3s; min-width: 0; width: 100%;}
+.input-field:focus { border-color: #ffb300; }
+.btn-cek { background: #2b313d; border: 1px solid #ffb300; color: #ffb300; border-radius: 12px; padding: 0 15px; font-weight: bold; cursor: pointer; white-space: nowrap; transition: 0.2s;}
+.btn-cek:active { background: #ffb300; color: #0f1115; }
+
+.nick-result { font-size: 13px; margin-bottom: 15px; font-weight: bold; display: none; }
+.nick-success { color: #22c55e; }
+.nick-error { color: #ef4444; }
+
+/* Grid & Payment */
+.grid-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.card-item { background: #1a1d24; border: 2px solid #2b313d; border-radius: 12px; padding: 12px; text-align: center; cursor: pointer; position: relative;}
+.card-item.active { border-color: #ffb300; background: rgba(255, 179, 0, 0.1); }                     
+.item-name { font-weight: bold; font-size: 13px; color: #e6edf3; margin-bottom:4px;}
+.item-price { font-size: 12px; color: #ffb300; font-weight: bold;}
+.badge-promo-card { position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: bold; }
+.price-strike { text-decoration: line-through; color: #9ca3af; font-size: 10px; margin-right: 4px;}
+
+.payment-list { display: flex; flex-direction: column; gap: 10px; }
+.payment-card { display: flex; align-items: center; justify-content: space-between; background: #1a1d24; border: 2px solid #2b313d; border-radius: 12px; padding: 10px 15px; cursor: pointer; }           
+.payment-card.active { border-color: #ffb300; background: rgba(255, 179, 0, 0.1); }
+.payment-left { display: flex; align-items: center; gap: 12px; }
+.payment-logo { background: white; padding: 4px; border-radius: 6px; width: 45px; height: 30px; object-fit: contain; }
+.payment-name { font-size: 14px; font-weight: bold; }                                                
+.check-icon { display: none; width: 18px; fill: #ffb300; }
+.payment-card.active .check-icon { display: block; }
+.btn-more { width: 100%; background: transparent; border: 1px dashed #ffb300; color: #ffb300; padding: 10px; border-radius: 12px; font-weight: bold; font-size: 13px; cursor: pointer; margin-top: 10px; }
+
+/* Sticky Footer */
+.footer-bar { position: fixed; bottom: 0; left: 0; width: 100%; background: #121418; padding: 15px; border-top: 1px solid #1a1d24; z-index: 50; }
+.btn-primary { width: 100%; height: 45px; border-radius: 12px; background: #ffb300; color: #0f1115; font-size: 15px; font-weight: 900; border: none; cursor: pointer; }                                   
+.btn-primary:disabled { background: #2b313d; color: #6a7382; cursor: not-allowed; }
+
+/* STEP 2: Detail Pembayaran Fullscreen Overlay */
+.step2-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #0f1115; z-index: 100; overflow-y: auto; padding-bottom: 90px; }
+.detail-box { background: #1a1d24; border-radius: 16px; padding: 15px; margin: 15px; border: 1px solid #2b313d;}
+.d-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 12px; border-bottom: 1px dashed #2b313d; padding-bottom: 8px;}
+.d-row:last-child { border: none; margin-bottom: 0; padding-bottom: 0;}
+.d-label { color: #9ca3af; }
+.d-val { font-weight: bold; text-align: right; color: #e6edf3;}
+.d-total { font-size: 16px; color: #ffb300; font-weight: 900; }
+
+/* Toast */
+#toast { visibility: hidden; min-width: 250px; background: #ef4444; color: white; text-align: center; border-radius: 8px; padding: 12px; position: fixed; z-index: 200; left: 50%; bottom: 80px; transform: translateX(-50%); font-size: 13px; font-weight: bold; opacity: 0; transition: 0.3s; }              
+#toast.show { visibility: visible; opacity: 1; bottom: 100px; }
+#toast.success { background: #22c55e; }
+
+.empty-products { grid-column: 1 / -1; text-align: center; padding: 20px; color: #9ca3af; font-size: 13px; }
+</style>                                                                                             </head>                                                                                              <body>
+                                                                                                     
+<div id="step1">
+    <header>
+        <a href="/" class="back-btn">‹</a>
+        <div class="header-title" id="headTitle">Loading...</div>
+        <a href="/lacak.html" style="color:#ffb300; font-size:13px; font-weight:bold; text-decoration:none;">Lacak Transaksi</a>
+    </header>                                                                                        
+    
+    <div class="banner">
+        <img id="headBanner" src="" class="banner-img">
+        <div class="game-info">
+            <img id="headIcon" src="" class="game-icon">
+            <div>
+                <div class="title" id="mainTitle">Game Name</div>
+                <div class="desc" id="mainDesc">Top Up Cepat & Otomatis</div>
+            </div>                                                  
+        </div>                                                                                           
+    </div>
+                                                                                                         
+    <div class="section">
+        <div class="section-title"><span>1</span> Lengkapi Data</div>
+        <div class="input-row">
+            <input type="text" class="input-field" id="userId" placeholder="Masukkan User ID">
+            <button class="btn-cek" id="btnCekId" style="display:none;">Cek ID</button>
+        </div>                                                                                               
+        <div class="nick-result" id="nickResult"></div>                                                      
+        <div class="input-row">                                                                                  
+            <input type="text" class="input-field" id="zoneId" placeholder="Server / Zone ID (Opsional)">
+        </div>
+        <div class="input-row">
+            <input type="text" class="input-field" id="whatsapp" placeholder="Nomor WhatsApp (Wajib)">
+        </div>
+    </div>                                                                                                                                                                                                    
+    
+    <div class="section">                                                                                    
+        <div class="section-title"><span>2</span> Pilih Nominal</div>
+        <div class="grid-cards" id="nominalContainer">
+            <div class="empty-products">Sedang memuat produk...</div>
+        </div>
+    </div>
+                                                                                                         
+    <div class="section">
+        <div class="section-title"><span>3</span> Pilih Pembayaran</div>
+        <div class="payment-list">
+            <div class="payment-card" onclick="selectPayment('qris', 'QRIS')">
+                <div class="payment-left"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a2/Logo_QRIS.svg" class="payment-logo"><span class="payment-name">QRIS</span></div>
+                <svg class="check-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="payment-card" onclick="selectPayment('dana', 'DANA')">
+                <div class="payment-left">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/7/72/Logo_dana_blue.svg" class="payment-logo">
+                    <span class="payment-name">DANA</span>
+                </div>                                                                                               
+                <svg class="check-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="payment-card" onclick="selectPayment('gopay', 'GoPay')">
+                <div class="payment-left">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/8/86/Gopay_logo.svg" class="payment-logo">
+                    <span class="payment-name">GoPay</span>
+                </div>
+                <svg class="check-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+        </div>
+
+        <button class="btn-more" onclick="document.getElementById('morePayments').style.display='flex'; this.style.display='none';">+ Metode Lainnya</button>
+
+        <div class="payment-list" id="morePayments" style="display: none; margin-top: 10px;">
+            <div class="payment-card" onclick="selectPayment('shopeepay', 'ShopeePay')">
+                <div class="payment-left">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/f/fe/Shopee_logo.svg" class="payment-logo">
+                    <span class="payment-name">ShopeePay</span>
+                </div>
+                <svg class="check-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+            <div class="payment-card" onclick="selectPayment('bca_va', 'BCA Virtual Account')">                     
+                <div class="payment-left"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5c/Bank_Central_Asia.svg" class="payment-logo"><span class="payment-name">BCA VA</span></div>
+                <svg class="check-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>                                                                                               
+            <div class="payment-card" onclick="selectPayment('alfamart', 'Alfamart')">                     
+                <div class="payment-left"><img src="https://upload.wikimedia.org/wikipedia/commons/8/86/Alfamart_logo.svg" class="payment-logo"><span class="payment-name">Alfamart</span></div>                          
+                <svg class="check-icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+        </div>
+    </div>                                                                                           
+    
+    <div class="footer-bar">                                                                                 
+        <button class="btn-primary" id="btnLanjut">Lanjut Pembayaran</button>
+    </div>
+</div>                                                                                               
+
+<div id="step2" class="step2-overlay">
+    <header>
+        <div class="back-btn" onclick="toggleStep(1)" style="cursor:pointer;">‹</div>
+        <div class="header-title">Detail Pembayaran</div>
+        <div></div>
+    </header>
+
+    <div class="detail-box" style="margin-top: 20px;">
+        <h3 style="color:#ffb300; margin-bottom: 15px; font-size:15px;">Rincian Harga</h3>
+        <div class="d-row"><span class="d-label" id="detNominalName">-</span><span class="d-val" id="detPrice">Rp 0</span></div>                                                                         
+        <div class="d-row"><span class="d-label">Biaya Transaksi</span><span class="d-val">Rp 0</span></div>                                                                                                        
+        <div class="d-row" style="margin-top:10px;"><span class="d-label">Total Bayar</span><span class="d-val d-total" id="detTotal">Rp 0</span></div>
+    </div>
+
+    <div class="detail-box">
+        <h3 style="color:#ffb300; margin-bottom: 15px; font-size:15px;">Informasi Akun</h3>
+        <div class="d-row"><span class="d-label">Game</span><span class="d-val" id="detGameName">-</span></div>
+        <div class="d-row"><span class="d-label">User ID</span><span class="d-val" id="detUserId">-</span></div>
+        <div class="d-row"><span class="d-label">Server / Zone</span><span class="d-val" id="detZoneId">-</span></div>
+        <div class="d-row"><span class="d-label">Nomor WhatsApp</span><span class="d-val" id="detWa">-</span></div>
+        <div class="d-row"><span class="d-label">Metode Pembayaran</span><span class="d-val" id="detPayment">-</span></div>
+    </div>
+
+    <div class="footer-bar">
+        <button class="btn-primary" id="btnBayarSekarang">BAYAR SEKARANG</button>
+    </div>
+</div>
+
+<div id="toast">Notifikasi</div>
+
+<script>
+    // --- VARIABEL GLOBAL STATE ---
+    let state = {
+        game: null,
+        products: [],
+        selectedProduct: null,
+        payment: null
+    };
+
+    function formatRupiah(angka) { return "Rp " + parseInt(angka).toLocaleString('id-ID'); }
+    
+    function showToast(msg, success=false) {
+        const t = document.getElementById('toast');
+        t.innerText = msg; t.className = success ? 'success show' : 'show';
+        setTimeout(() => t.className = t.className.replace('show',''), 3000);
+    }
+
+    // --- INISIALISASI DATA GAME DARI URL ---
+    window.addEventListener('DOMContentLoaded', async () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const gameId = urlParams.get('id');
+
+        if(!gameId) {
+            alert("Game tidak ditemukan!");
+            window.location.href = '/';
+            return;
+        }
+
+        await fetchGameData(gameId);
+    });
+
+    async function fetchGameData(gameId) {
+        try {
+            // Ambil semua data game dari API Admin Panel
+            const res = await fetch('/api/games');
+            const games = await res.json();
+            
+            // Cari game berdasarkan ID
+            const game = games.find(g => g.id === gameId);
+            
+            if(!game) {
+                alert("Data Game tidak tersedia atau sudah dihapus.");
+                window.location.href = '/';
+                return;
+            }
+
+            // Ambil produk khusus untuk game ini
+            const productsRes = await fetch(`/admin-api/products?game=${encodeURIComponent(game.name)}&limit=9999`);
+            const result = await productsRes.json();
+
+            state.game = game;
+
+            state.products = (result.data || []).filter(p => p.status === 'Aktif' && !p.hidden );
+
+            renderGameDetails();
+            renderProducts();
+
+        } catch (error) {
+            console.error("Gagal memuat data game:", error);
+            showToast("Terjadi kesalahan jaringan.");
+        }
+    }
+
+    function renderGameDetails() {
+        document.title = state.game.name + " - OcaGames";
+        document.getElementById('headTitle').innerText = state.game.name;
+        document.getElementById('mainTitle').innerText = state.game.name;
+        document.getElementById('mainDesc').innerText = state.game.desc || "Top Up Murah, Cepat, dan Terpercaya.";
+        
+        if (state.game.banner) document.getElementById('headBanner').src = state.game.banner;
+        if (state.game.icon) document.getElementById('headIcon').src = state.game.icon;
+
+        // Menyembunyikan form Server ID jika bukan untuk game tertentu (Optional logic tambahan)
+        // const noServerGames = ["Free Fire", "Genshin Impact"]; 
+        // if (noServerGames.includes(state.game.name)) { document.getElementById('zoneId').parentElement.style.display = 'none'; }
+    }
+
+    function renderProducts() {
+        const container = document.getElementById('nominalContainer');
+        container.innerHTML = '';
+
+        if (state.products.length === 0) {
+            container.innerHTML = '<div class="empty-products">Belum ada produk aktif untuk game ini.</div>';
+            return;
+        }
+
+        state.products.forEach((product, i) => {
+            const modal = parseInt(product.harga_modal || 0);
+            const markup = parseInt(product.markup || 1500);
+            let finalPrice = parseInt(product.harga_jual || (modal + markup));
+            let oldPriceHTML = '';
+            let badgeHTML = '';
+
+            const now = new Date();
+            // Cek jadwal Promo
+            if (product.promo_price && product.promo_start && product.promo_end) {
+                const start = new Date(product.promo_start);
+                const end = new Date(product.promo_end);
+                
+                if (!isNaN(start) && !isNaN(end) && now >= start && now <= end) {
+                    oldPriceHTML = `<span class="price-strike">${formatRupiah(finalPrice)}</span>`;
+                    finalPrice = parseInt(product.promo_price);
+                    badgeHTML = `<div class="badge-promo-card">PROMO</div>`;
+                }
+            }
+
+            container.innerHTML += `
+                <div class="card-item nominal-card" id="nom-${product.kode_produk}" onclick="selectNominal('${product.kode_produk}', '${product.nama.replace(/'/g, "\\'")}', ${finalPrice})">
+                    ${badgeHTML}
+                    <div class="item-name">${product.nama}</div>
+                    <div class="item-price">${oldPriceHTML}${formatRupiah(finalPrice)}</div>                                                                                                    
+                </div>
+            `;
+        });
+    }
+
+    function selectNominal(kode_produk, nama, price) {
+        document.querySelectorAll('.nominal-card').forEach(c => c.classList.remove('active'));
+        document.getElementById(`nom-${kode_produk}`).classList.add('active');
+        state.selectedProduct = {
+            id: kode_produk,
+            name: nama,
+            price: price
+        };
+    }                                                                                                
+    
+    function selectPayment(id, name) {
+        document.querySelectorAll('.payment-card').forEach(c => c.classList.remove('active'));
+        event.currentTarget.classList.add('active');                                                         
+        state.payment = { id: id, name: name };
+    }                                                                                                
+    
+    // --- 2. TOMBOL LANJUT (Validasi Data & Buka Overlay) ---
+    document.getElementById('btnLanjut').addEventListener('click', () => {
+        const userId = document.getElementById('userId').value.trim();
+        const zoneId = document.getElementById('zoneId').value.trim();
+        const whatsapp = document.getElementById('whatsapp').value.trim();
+        
+        if(!userId) return showToast("Masukkan User ID!");
+        if(!whatsapp || whatsapp.length < 9) return showToast("Masukkan Nomor WhatsApp yang valid!");
+        if(!state.selectedProduct) return showToast("Pilih nominal produk top up!");
+        if(!state.payment) return showToast("Pilih metode pembayaran!");
+
+        // Isi data ke Overlay Step 2
+        document.getElementById('detGameName').innerText = state.game.name;
+        document.getElementById('detNominalName').innerText = state.selectedProduct.name;
+        document.getElementById('detPrice').innerText = formatRupiah(state.selectedProduct.price);
+        document.getElementById('detTotal').innerText = formatRupiah(state.selectedProduct.price);
+        document.getElementById('detUserId').innerText = userId;
+        document.getElementById('detZoneId').innerText = zoneId || "-";
+        document.getElementById('detWa').innerText = whatsapp;
+        document.getElementById('detPayment').innerText = state.payment.name;                        
+        
+        toggleStep(2);
+    });
+                                                                                                         
+    function toggleStep(step) {
+        document.getElementById('step1').style.display = step === 1 ? 'block' : 'none';
+        document.getElementById('step2').style.display = step === 2 ? 'block' : 'none';
+        if(step === 1) window.scrollTo(0,0);                                                                            
+    }
+                                                                                                         
+    // --- 3. BAYAR SEKARANG (Submit POST API) ---
+    document.getElementById('btnBayarSekarang').addEventListener('click', async function() {
+        this.innerText = "Memproses..."; 
+        this.disabled = true;
+        
+        try {                                                                                                    
+            const res = await fetch('/api/transaction', {
+                method: 'POST', 
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({                                                                                   
+                    product_id: state.selectedProduct.id,
+                    target_id: document.getElementById('userId').value.trim(),
+                    server_id: document.getElementById('zoneId').value.trim(),
+                    whatsapp: document.getElementById('whatsapp').value.trim(),
+                    buyer_name: "Guest (Web)",                                                                           
+                    payment_method: state.payment.name
+                })                                                                                               
+            });                                                                                                  
+            
+            const data = await res.json();
+            if(!res.ok || !data.success) throw new Error(data.message || "Gagal memproses transaksi");                                                             
+            
+            showToast("Transaksi Berhasil Dibuat!", true);
+            
+            // Redirect ke halaman detail lacak atau invoice sementara
+            setTimeout(() => {
+                alert(`ID Pesanan Anda: ${data.order_id}\nSilakan lanjutkan pembayaran.`);
+                window.location.href = `/lacak.html`;
+            }, 1000);
+            
+        } catch(e) {
+            showToast(e.message);
+            this.innerText = "BAYAR SEKARANG"; 
+            this.disabled = false;
+        }
+    });                                                                                              
+</script>
+</body>                                                                                              
+</html>

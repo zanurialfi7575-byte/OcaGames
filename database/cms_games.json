@@ -1,0 +1,74 @@
+[
+  {
+    "id": "new_1782855236559",
+    "name": "Mobile Legends",
+    "category": "MOBA",
+    "icon": "/uploads/1782976422569.jpg",
+    "banner": "/uploads/1782906339077.jpg",
+    "desc": "",
+    "sort": 1,
+    "badge": "⭐ Populer",
+    "status": "🟢 Normal",
+    "featured": "true"
+  },
+  {
+    "id": "new_1782947010506",
+    "name": "Free Fire",
+    "category": "Lainnya",
+    "icon": "/uploads/1782947212086.jpg",
+    "banner": "/uploads/1782947428333.jpg",
+    "desc": "RAYAKAN ULANG TAHUN FREE FIRE YANG KE 9",
+    "sort": 2,
+    "badge": "⭐ Populer",
+    "status": "🟢 Normal",
+    "featured": "false"
+  },
+  {
+    "id": "new_1782947601424",
+    "name": "Free Fire Max",
+    "category": "Lainnya",
+    "icon": "/uploads/1782947218675.jpg",
+    "banner": "/uploads/1782947631500.jpg",
+    "desc": "RAYAKAN ULANG TAHUN FREE FIRE YANG KE 9",
+    "sort": 3,
+    "badge": "⭐ Populer",
+    "status": "🟢 Normal",
+    "featured": "true"
+  },
+  {
+    "id": "new_1782973891223",
+    "name": "Valorant",
+    "category": "FPS",
+    "icon": "/uploads/1782973883446.jpg",
+    "banner": "/uploads/1782973943124.jpg",
+    "desc": "",
+    "sort": 4,
+    "badge": "",
+    "status": "🟢 Normal",
+    "featured": "false"
+  },
+  {
+    "id": "new_1782974803241",
+    "name": "PUBG MOBILE",
+    "category": "Lainnya",
+    "icon": "/uploads/1782975976523.jpg",
+    "banner": "/uploads/1782976056055.jpg",
+    "desc": "",
+    "sort": 5,
+    "badge": "",
+    "status": "🟢 Normal",
+    "featured": "false"
+  },
+  {
+    "id": "new_1782976538793",
+    "name": "CALL OF DUTY MOBILE",
+    "category": "FPS",
+    "icon": "/uploads/1782976724728.jpg",
+    "banner": "/uploads/1782976776654.jpg",
+    "desc": "",
+    "sort": 6,
+    "badge": "",
+    "status": "🟢 Normal",
+    "featured": "false"
+  }
+]
